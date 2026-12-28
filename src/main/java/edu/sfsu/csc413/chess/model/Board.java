@@ -1,3 +1,4 @@
+
 package edu.sfsu.csc413.chess.model;
 
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ public class Board {
     }
 
     public List<Position> positionsOf(Color color) {
+
         List<Position> positions = new ArrayList<>();
 
         for (int file = 0; file < 8; file++) {
@@ -40,8 +42,47 @@ public class Board {
         return positions;
     }
 
+    // M3: Apply a move to the board.
+    public void apply(Move move) {
+
+        Piece piece = move.moved();
+
+        if (move.isPromotion()) {
+            piece = promotedPiece(
+                    move.promotesTo(), piece.color());
+        }
+
+        place(move.from(), null);
+        place(move.to(), piece);
+    }
+
+    // M3: Restore the board before the move.
+    public void undo(Move move) {
+
+        place(move.from(), move.moved());
+        place(move.to(), move.captured());
+    }
+
+    /*
+     * Use a private switch to avoid making the model package
+     * depend on the factory package. The trade-off is
+     * duplicating a small amount of piece-creation logic.
+     */
+    private Piece promotedPiece(PieceType type, Color color) {
+
+        return switch (type) {
+            case QUEEN -> new Queen(color);
+            case ROOK -> new Rook(color);
+            case BISHOP -> new Bishop(color);
+            case KNIGHT -> new Knight(color);
+            default -> throw new IllegalArgumentException(
+                    "Invalid promotion type: " + type);
+        };
+    }
+
     @Override
     public String toString() {
+
         StringBuilder fen = new StringBuilder();
 
         for (int rank = 7; rank >= 0; rank--) {
@@ -55,6 +96,7 @@ public class Board {
                 if (piece == null) {
                     empty++;
                 } else {
+
                     if (empty > 0) {
                         fen.append(empty);
                         empty = 0;
