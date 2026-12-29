@@ -80,6 +80,24 @@ public class Board {
         };
     }
 
+    /**
+     * Returns the position of the given color's king,
+     * or null if that color has no king.
+     */
+    public Position kingPosition(Color color) {
+
+        for (Position position : positionsOf(color)) {
+
+            Piece piece = pieceAt(position);
+
+            if (piece.type() == PieceType.KING) {
+                return position;
+            }
+        }
+
+        return null;
+    }
+
     @Override
     public String toString() {
 

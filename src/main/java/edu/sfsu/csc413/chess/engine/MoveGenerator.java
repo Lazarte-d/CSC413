@@ -19,12 +19,31 @@ public final class MoveGenerator {
     }
 
     /**
-     * Returns all legal moves for the given color.
-     * King-safety filtering will be added in M5.
+     * Returns all legal moves for the given color,
+     * excluding moves that leave its king in check.
      */
     public static List<Move> legalMoves(Board board, Color color) {
 
-        return pseudoLegalMoves(board, color);
+        List<Move> legal = new ArrayList<>();
+
+        for (Move move : pseudoLegalMoves(board, color)) {
+
+            board.apply(move);
+
+            boolean inCheck;
+
+            try {
+                inCheck = isInCheck(board, color);
+            } finally {
+                board.undo(move);
+            }
+
+            if (!inCheck) {
+                legal.add(move);
+            }
+        }
+
+        return legal;
     }
 
     /**
@@ -43,5 +62,37 @@ public final class MoveGenerator {
         }
 
         return moves;
+    }
+
+    /**
+     * Returns true if any piece of the attacker's color
+     * attacks the target position.
+     */
+    public static boolean isAttacked(
+            Board board, Position target, Color attacker) {
+
+        for (Position from : board.positionsOf(attacker)) {
+
+            if (board.pieceAt(from).attacks(board, from, target)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns true if the given color's king is attacked.
+     * A color without a king is not in check.
+     */
+    public static boolean isInCheck(Board board, Color color) {
+
+        Position king = board.kingPosition(color);
+
+        if (king == null) {
+            return false;
+        }
+
+        return isAttacked(board, king, color.opposite());
     }
 }
